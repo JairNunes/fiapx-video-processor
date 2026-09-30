@@ -1,0 +1,9 @@
+export const VIDEO_REPOSITORY = Symbol('VIDEO_REPOSITORY');
+export const OBJECT_STORAGE = Symbol('OBJECT_STORAGE');
+export const EVENT_PUBLISHER = Symbol('EVENT_PUBLISHER');
+export const VIDEO_CACHE = Symbol('VIDEO_CACHE');
+export const METRICS = Symbol('METRICS');
+export const ID_GENERATOR = Symbol('ID_GENERATOR');
+export const CLOCK = Symbol('CLOCK');
+export const APP_CONFIG = Symbol('APP_CONFIG');
+export const MESSAGE_SUBSCRIBER = Symbol('MESSAGE_SUBSCRIBER');

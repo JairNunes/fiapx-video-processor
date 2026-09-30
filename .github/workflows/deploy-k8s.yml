@@ -1,0 +1,77 @@
+name: deploy-k8s
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-k8s
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: valida manifests e compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: kubeconform
+        run: |
+          docker run --rm -v "$PWD/k8s:/k8s" ghcr.io/yannh/kubeconform:latest -strict -summary \
+            /k8s/00-namespace-config.yaml /k8s/10-infra.yaml /k8s/20-apps.yaml /k8s/30-hpa.yaml
+      - name: docker compose config
+        run: docker compose config -q
+
+  deploy:
+    name: deploy em cluster Kubernetes (kind) + smoke test
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build das imagens
+        run: |
+          for s in auth-service video-service processor-worker notification-service; do
+            docker build -t ghcr.io/jairnunes/fiapx-$s:latest services/$s
+          done
+          docker build -t ghcr.io/jairnunes/fiapx-gateway:latest -f infra/nginx/Dockerfile .
+
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: fiapx
+
+      - name: Carregar imagens no cluster
+        run: |
+          for s in auth-service video-service processor-worker notification-service gateway; do
+            kind load docker-image ghcr.io/jairnunes/fiapx-$s:latest --name fiapx
+          done
+
+      - name: Aplicar manifests
+        run: |
+          kubectl apply -k k8s
+          kubectl -n fiapx rollout status statefulset/postgres --timeout=180s
+          kubectl -n fiapx wait --for=condition=complete job/minio-create-buckets --timeout=240s
+          for d in redis rabbitmq minio mailhog auth-service video-service processor-worker notification-service gateway; do
+            kubectl -n fiapx rollout status deployment/$d --timeout=300s
+          done
+          kubectl -n fiapx get pods -o wide
+
+      - name: Smoke test ponta a ponta
+        run: |
+          kubectl -n fiapx port-forward svc/gateway 8080:80 >/tmp/pf.log 2>&1 &
+          sleep 5
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg jq >/dev/null
+          ffmpeg -loglevel error -f lavfi -i testsrc=duration=5:size=320x240:rate=10 -pix_fmt yuv420p /tmp/sample.mp4
+          BASE_URL=http://localhost:8080 ./scripts/smoke-test.sh /tmp/sample.mp4
+
+      - name: Logs em caso de falha
+        if: failure()
+        run: |
+          kubectl -n fiapx get all
+          for d in auth-service video-service processor-worker notification-service; do
+            echo "==== $d"; kubectl -n fiapx logs deployment/$d --tail=80 || true
+          done

@@ -1,0 +1,78 @@
+name: auth-service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/auth-service/**'
+      - '.github/workflows/auth-service.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'services/auth-service/**'
+      - '.github/workflows/auth-service.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+defaults:
+  run:
+    working-directory: services/auth-service
+
+jobs:
+  test:
+    name: typecheck, testes e cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: services/auth-service/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testes unitários com cobertura mínima de 80%
+        run: npm test -- --coverage
+
+      - name: Build
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-auth-service
+          path: services/auth-service/coverage/lcov.info
+          if-no-files-found: ignore
+
+  image:
+    name: build e publicação da imagem
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Login no GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: services/auth-service
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/jairnunes/fiapx-auth-serviceatest
+            ghcr.io/jairnunes/fiapx-auth-service:${{ github.sha }}

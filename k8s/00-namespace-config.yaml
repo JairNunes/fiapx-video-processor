@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fiapx
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fiapx-config
+  namespace: fiapx
+data:
+  NODE_ENV: production
+  RABBITMQ_URL: amqp://fiapx:fiapx@rabbitmq:5672
+  REDIS_URL: redis://redis:6379
+  MINIO_ENDPOINT: minio
+  MINIO_PORT: "9000"
+  MINIO_USE_SSL: "false"
+  MINIO_BUCKET_VIDEOS: fiapx-videos
+  MINIO_BUCKET_ZIPS: fiapx-zips
+  JWT_EXPIRES_IN: 1h
+  MAX_UPLOAD_MB: "500"
+  WORKER_PREFETCH: "2"
+  WORKER_MAX_ATTEMPTS: "3"
+  FRAME_FPS: "1"
+  SMTP_HOST: mailhog
+  SMTP_PORT: "1025"
+  SMTP_FROM: no-reply@fiapx.local
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: fiapx-secrets
+  namespace: fiapx
+type: Opaque
+stringData:
+  JWT_SECRET: fiapx-dev-secret
+  MINIO_ACCESS_KEY: fiapx
+  MINIO_SECRET_KEY: fiapx12345
+  POSTGRES_USER: fiapx
+  POSTGRES_PASSWORD: fiapx
+  AUTH_DATABASE_URL: postgres://fiapx:fiapx@postgres:5432/auth_db
+  VIDEO_DATABASE_URL: postgres://fiapx:fiapx@postgres:5432/video_db
+  NOTIFICATION_DATABASE_URL: postgres://fiapx:fiapx@postgres:5432/notification_db
