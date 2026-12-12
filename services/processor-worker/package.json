@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "FIAP X processor worker: extrai frames de vídeos com ffmpeg e publica o zip",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },

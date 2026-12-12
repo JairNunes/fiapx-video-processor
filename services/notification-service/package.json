@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "FIAP X - notifica por e-mail falhas no processamento de videos",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=20"
   },
