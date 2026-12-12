@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   validate:
-    name: valida manifests e compose
+    name: validate manifests and compose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,14 +26,14 @@ jobs:
         run: docker compose config -q
 
   deploy:
-    name: deploy em cluster Kubernetes (kind) + smoke test
+    name: deploy to Kubernetes cluster (kind) + smoke test
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build das imagens
+      - name: Build images
         run: |
           for s in auth-service video-service processor-worker notification-service; do
             docker build -t ghcr.io/jairnunes/fiapx-$s:latest services/$s
@@ -44,13 +44,13 @@ jobs:
         with:
           cluster_name: fiapx
 
-      - name: Carregar imagens no cluster
+      - name: Load images into the cluster
         run: |
           for s in auth-service video-service processor-worker notification-service gateway; do
             kind load docker-image ghcr.io/jairnunes/fiapx-$s:latest --name fiapx
           done
 
-      - name: Aplicar manifests
+      - name: Apply manifests
         run: |
           kubectl apply -k k8s
           kubectl -n fiapx rollout status statefulset/postgres --timeout=180s
@@ -60,7 +60,7 @@ jobs:
           done
           kubectl -n fiapx get pods -o wide
 
-      - name: Smoke test ponta a ponta
+      - name: End-to-end smoke test
         run: |
           kubectl -n fiapx port-forward svc/gateway 8080:80 >/tmp/pf.log 2>&1 &
           sleep 5
@@ -68,7 +68,7 @@ jobs:
           ffmpeg -loglevel error -f lavfi -i testsrc=duration=5:size=320x240:rate=10 -pix_fmt yuv420p /tmp/sample.mp4
           BASE_URL=http://localhost:8080 ./scripts/smoke-test.sh /tmp/sample.mp4
 
-      - name: Logs em caso de falha
+      - name: Logs on failure
         if: failure()
         run: |
           kubectl -n fiapx get all
