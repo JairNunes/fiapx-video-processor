@@ -1,0 +1,62 @@
+name: screenshots
+
+# Regenerates the README screenshots from the real stack: it starts the
+# Compose stack on the runner, drives the web UI, and uploads the images
+# as an artifact. Manual, or when the capture script changes.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/screenshots/**'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    name: run the stack and capture the README screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the Compose stack
+        run: docker compose up -d --build
+
+      - name: Generate sample videos
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p samples
+          i=0
+          for name in product-demo onboarding-call drone-footage webinar-recording; do
+            i=$((i + 1))
+            ffmpeg -loglevel error -y -f lavfi -i "testsrc=duration=$((20 + i * 6)):size=640x360:rate=24" \
+              -f lavfi -i "sine=frequency=$((300 + i * 100)):duration=$((20 + i * 6))" \
+              -pix_fmt yuv420p -shortest "samples/$name.mp4"
+          done
+          printf 'not a video' > samples/corrupted.mp4
+          ls -lh samples
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Capture
+        working-directory: scripts/screenshots
+        run: |
+          npm install --no-audit --no-fund
+          node capture.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readme-screenshots
+          path: docs/images/*.png
+          retention-days: 7
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose ps
+          docker compose logs --tail=60
