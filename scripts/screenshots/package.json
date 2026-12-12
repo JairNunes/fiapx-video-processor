@@ -1,0 +1,12 @@
+{
+  "name": "fiapx-readme-screenshots",
+  "private": true,
+  "description": "Captures the README screenshots from a running stack",
+  "license": "MIT",
+  "scripts": {
+    "capture": "node capture.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
