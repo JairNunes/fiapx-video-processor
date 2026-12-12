@@ -4,10 +4,10 @@
   const MAX_FILES = 10;
   const ALLOWED_EXT = ['mp4', 'avi', 'mov', 'mkv', 'webm'];
   const STATUS_LABEL = {
-    PENDING: 'Na fila',
-    PROCESSING: 'Processando',
-    DONE: 'Concluído',
-    FAILED: 'Falhou'
+    PENDING: 'Queued',
+    PROCESSING: 'Processing',
+    DONE: 'Done',
+    FAILED: 'Failed'
   };
 
   const $ = (id) => document.getElementById(id);
@@ -82,15 +82,15 @@
     let msg = body && body.message;
     if (Array.isArray(msg)) msg = msg.join('; ');
     if (msg && typeof msg === 'string') return msg;
-    if (status === 0) return 'Não foi possível conectar ao servidor. Verifique se os serviços estão no ar.';
-    if (status === 400) return 'Requisição inválida. Revise os dados informados.';
-    if (status === 401) return 'Sessão expirada ou credenciais inválidas.';
-    if (status === 404) return 'Recurso não encontrado.';
-    if (status === 409) return 'Conflito: a operação não pode ser concluída agora.';
-    if (status === 413) return 'Arquivo grande demais para envio.';
-    if (status === 503) return 'Serviço temporariamente indisponível. Tente novamente em instantes.';
-    if (status >= 500) return 'Erro interno no servidor. Tente novamente.';
-    return 'Erro inesperado (HTTP ' + status + ').';
+    if (status === 0) return 'Could not reach the server. Check that the services are running.';
+    if (status === 400) return 'Invalid request. Check the information you entered.';
+    if (status === 401) return 'Session expired or invalid credentials.';
+    if (status === 404) return 'Resource not found.';
+    if (status === 409) return 'Conflict: the operation cannot be completed right now.';
+    if (status === 413) return 'File too large to upload.';
+    if (status === 503) return 'Service temporarily unavailable. Try again in a moment.';
+    if (status >= 500) return 'Internal server error. Please try again.';
+    return 'Unexpected error (HTTP ' + status + ').';
   }
 
   async function parseBody(res) {
@@ -126,7 +126,7 @@
   }
 
   function handleUnauthorized() {
-    logout('Sua sessão expirou. Faça login novamente.');
+    logout('Your session has expired. Please sign in again.');
   }
 
   function stopRefresh() {
@@ -149,7 +149,7 @@
   }
 
   function showApp(user) {
-    el.userName.textContent = user.name || 'Usuário';
+    el.userName.textContent = user.name || 'User';
     el.userEmail.textContent = user.email || '';
     show(el.authView, false);
     show(el.userBox, true);
@@ -191,14 +191,14 @@
   async function onLogin(ev) {
     ev.preventDefault();
     const { email, password } = formValues(el.loginForm);
-    if (!email || !password) { showAlert(el.authAlert, 'Informe e-mail e senha.'); return; }
+    if (!email || !password) { showAlert(el.authAlert, 'Enter your email and password.'); return; }
     setBusy(el.loginForm, true);
     showAlert(el.authAlert, '');
     try {
       await doLogin(email, password);
       el.loginForm.reset();
     } catch (e) {
-      showAlert(el.authAlert, e.status === 401 ? 'E-mail ou senha incorretos.' : e.message);
+      showAlert(el.authAlert, e.status === 401 ? 'Incorrect email or password.' : e.message);
     } finally {
       setBusy(el.loginForm, false);
     }
@@ -207,17 +207,17 @@
   async function onRegister(ev) {
     ev.preventDefault();
     const { name, email, password } = formValues(el.registerForm);
-    if (!name || !email || !password) { showAlert(el.authAlert, 'Preencha nome, e-mail e senha.'); return; }
-    if (password.length < 6) { showAlert(el.authAlert, 'A senha precisa ter pelo menos 6 caracteres.'); return; }
+    if (!name || !email || !password) { showAlert(el.authAlert, 'Enter your name, email and password.'); return; }
+    if (password.length < 6) { showAlert(el.authAlert, 'Password must be at least 6 characters.'); return; }
     setBusy(el.registerForm, true);
     showAlert(el.authAlert, '');
     try {
       await api('/api/auth/register', { method: 'POST', body: { name, email, password }, auth: false });
       await doLogin(email, password);
       el.registerForm.reset();
-      showToast('Conta criada com sucesso.');
+      showToast('Account created successfully.');
     } catch (e) {
-      showAlert(el.authAlert, e.status === 409 ? 'Já existe uma conta com este e-mail.' : e.message);
+      showAlert(el.authAlert, e.status === 409 ? 'An account with this email already exists.' : e.message);
     } finally {
       setBusy(el.registerForm, false);
     }
@@ -265,18 +265,18 @@
       name.textContent = f.name;
       const size = document.createElement('span');
       size.className = 'size';
-      size.textContent = ok ? formatSize(f.size) : 'formato não suportado';
+      size.textContent = ok ? formatSize(f.size) : 'unsupported format';
       li.append(name, size);
       el.fileList.appendChild(li);
     });
     const invalid = selectedFiles.filter((f) => !isAllowed(f)).length;
     let msg = '';
-    if (invalid) msg = 'Remova os arquivos com formato não suportado. Aceitos: ' + ALLOWED_EXT.join(', ') + '.';
-    else if (selectedFiles.length > MAX_FILES) msg = 'Selecione no máximo ' + MAX_FILES + ' arquivos por envio.';
+    if (invalid) msg = 'Remove the files with an unsupported format. Accepted: ' + ALLOWED_EXT.join(', ') + '.';
+    else if (selectedFiles.length > MAX_FILES) msg = 'Select up to ' + MAX_FILES + ' files per upload.';
     if (!uploading) showAlert(el.uploadAlert, msg);
     el.uploadBtn.disabled = uploading || !selectedFiles.length || !!msg;
     el.clearBtn.disabled = uploading || !selectedFiles.length;
-    el.uploadBtn.textContent = selectedFiles.length > 1 ? 'Enviar ' + selectedFiles.length + ' vídeos' : 'Enviar';
+    el.uploadBtn.textContent = selectedFiles.length > 1 ? 'Upload ' + selectedFiles.length + ' videos' : 'Upload';
   }
 
   function setProgress(pct, label) {
@@ -303,7 +303,7 @@
     xhr.upload.onprogress = (e) => {
       if (!e.lengthComputable) return;
       const pct = Math.round((e.loaded / e.total) * 100);
-      setProgress(pct, pct < 100 ? pct + '%' : 'Confirmando recebimento...');
+      setProgress(pct, pct < 100 ? pct + '%' : 'Confirming receipt...');
     };
 
     const finish = () => {
@@ -320,18 +320,18 @@
       if (xhr.status >= 200 && xhr.status < 300) {
         const count = body && body.videos ? body.videos.length : selectedFiles.length;
         resetSelection();
-        showAlert(el.uploadAlert, count + (count === 1 ? ' vídeo enviado' : ' vídeos enviados') + ' para processamento.', 'success');
+        showAlert(el.uploadAlert, count + (count === 1 ? ' video uploaded' : ' videos uploaded') + ' for processing.', 'success');
         loadVideos();
         return;
       }
       renderSelection();
-      showAlert(el.uploadAlert, 'Falha no envio: ' + friendlyMessage(xhr.status, body));
+      showAlert(el.uploadAlert, 'Upload failed: ' + friendlyMessage(xhr.status, body));
     };
 
     xhr.onerror = () => {
       finish();
       renderSelection();
-      showAlert(el.uploadAlert, 'Falha no envio: ' + friendlyMessage(0));
+      showAlert(el.uploadAlert, 'Upload failed: ' + friendlyMessage(0));
     };
 
     xhr.send(form);
@@ -341,7 +341,7 @@
     if (!iso) return '-';
     const d = new Date(iso);
     if (isNaN(d.getTime())) return '-';
-    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    return d.toLocaleString('en-US', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
 
   function cell(label, className) {
@@ -357,7 +357,7 @@
     videos.forEach((v) => {
       const tr = document.createElement('tr');
 
-      const nameTd = cell('Arquivo', 'cell-name');
+      const nameTd = cell('File', 'cell-name');
       const name = document.createElement('div');
       name.className = 'file-name';
       name.textContent = v.originalName;
@@ -379,15 +379,15 @@
       const framesTd = cell('Frames');
       framesTd.textContent = v.frameCount != null ? String(v.frameCount) : '-';
 
-      const dateTd = cell('Enviado em', 'date');
+      const dateTd = cell('Uploaded at', 'date');
       dateTd.textContent = formatDate(v.createdAt);
 
-      const actionTd = cell('Ação', 'right');
+      const actionTd = cell('Action', 'right');
       if (v.status === 'DONE') {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary btn-sm';
-        btn.textContent = 'Baixar ZIP';
+        btn.textContent = 'Download ZIP';
         btn.addEventListener('click', () => download(v, btn));
         actionTd.appendChild(btn);
       } else {
@@ -405,9 +405,9 @@
       const res = await api('/api/videos');
       renderVideos((res && res.videos) || []);
       showAlert(el.listAlert, '');
-      el.lastRefresh.textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR') + ' · a cada 3s';
+      el.lastRefresh.textContent = 'Updated at ' + new Date().toLocaleTimeString('en-US') + ' · every 3s';
     } catch (e) {
-      if (e.status !== 401) showAlert(el.listAlert, 'Não foi possível carregar seus vídeos: ' + e.message);
+      if (e.status !== 401) showAlert(el.listAlert, 'Could not load your videos: ' + e.message);
     }
   }
 
@@ -423,7 +423,7 @@
   async function download(video, btn) {
     const original = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Baixando...';
+    btn.textContent = 'Downloading...';
     try {
       const res = await fetch(video.downloadUrl || '/api/videos/' + encodeURIComponent(video.id) + '/download', {
         headers: { Authorization: 'Bearer ' + getToken() }
@@ -440,7 +440,7 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (e) {
-      showToast('Falha ao baixar "' + video.originalName + '": ' + (e.status === undefined ? friendlyMessage(0) : e.message));
+      showToast('Failed to download "' + video.originalName + '": ' + (e.status === undefined ? friendlyMessage(0) : e.message));
     } finally {
       btn.disabled = false;
       btn.textContent = original;
