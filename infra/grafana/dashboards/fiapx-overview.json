@@ -1,6 +1,6 @@
 {
   "uid": "fiapx-overview",
-  "title": "FIAP X — Visão geral",
+  "title": "FIAP X — Overview",
   "timezone": "browser",
   "schemaVersion": 39,
   "version": 1,
@@ -13,7 +13,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Vídeos enviados",
+      "title": "Videos uploaded",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -47,7 +47,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Vídeos processados",
+      "title": "Videos processed",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -81,7 +81,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Vídeos com falha",
+      "title": "Videos failed",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -115,7 +115,7 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Mensagens na fila video.processing",
+      "title": "Messages in video.processing queue",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -149,7 +149,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Profundidade das filas (RabbitMQ)",
+      "title": "Queue depth (RabbitMQ)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -181,7 +181,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Vídeos em processamento por réplica do worker",
+      "title": "Videos in progress per worker replica",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -213,7 +213,7 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Throughput (vídeos/min)",
+      "title": "Throughput (videos/min)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -234,7 +234,7 @@
         {
           "refId": "A",
           "expr": "sum(rate(fiapx_worker_videos_processed_total[1m]))*60",
-          "legendFormat": "processados",
+          "legendFormat": "processed",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -243,7 +243,7 @@
         {
           "refId": "B",
           "expr": "sum(rate(fiapx_worker_videos_failed_total[1m]))*60",
-          "legendFormat": "falhas",
+          "legendFormat": "failed",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -263,7 +263,7 @@
     {
       "id": 8,
       "type": "timeseries",
-      "title": "Tempo de processamento (p50 / p95)",
+      "title": "Processing time (p50 / p95)",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -304,7 +304,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Logins e cadastros",
+      "title": "Logins and sign-ups",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -334,7 +334,7 @@
         {
           "refId": "B",
           "expr": "sum(increase(fiapx_auth_registrations_total[5m]))",
-          "legendFormat": "cadastros",
+          "legendFormat": "sign-ups",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -345,7 +345,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Notificações de erro",
+      "title": "Error notifications",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -366,7 +366,7 @@
         {
           "refId": "A",
           "expr": "sum(increase(fiapx_notifications_sent_total[5m]))",
-          "legendFormat": "enviadas",
+          "legendFormat": "sent",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -375,7 +375,7 @@
         {
           "refId": "B",
           "expr": "sum(increase(fiapx_notifications_failed_total[5m]))",
-          "legendFormat": "falharam",
+          "legendFormat": "failed",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -386,7 +386,7 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Serviços no ar",
+      "title": "Services up",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

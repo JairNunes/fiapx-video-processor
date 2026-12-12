@@ -1,60 +1,60 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FIAP X — Processador de Vídeos</title>
+  <title>FIAP X — Video Processor</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark">FIAP X</span>
-      <span class="brand-sub">Processador de Vídeos</span>
+      <span class="brand-sub">Video Processor</span>
     </div>
     <div class="user-box hidden" id="userBox">
       <div class="user-info">
         <span class="user-name" id="userName"></span>
         <span class="user-email" id="userEmail"></span>
       </div>
-      <button class="btn btn-ghost" id="logoutBtn" type="button">Sair</button>
+      <button class="btn btn-ghost" id="logoutBtn" type="button">Sign out</button>
     </div>
   </header>
 
   <main class="container">
     <section class="auth hidden" id="authView">
       <div class="auth-intro">
-        <h1>FIAP X — Processador de Vídeos</h1>
-        <p>Envie seus vídeos e receba um arquivo .zip com um frame por segundo de cada um. O processamento acontece em segundo plano e você acompanha o status em tempo real.</p>
+        <h1>FIAP X — Video Processor</h1>
+        <p>Upload your videos and get a .zip file with one frame per second from each. Processing runs in the background and you can follow the status in real time.</p>
       </div>
       <div class="card auth-card">
         <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="login" type="button" role="tab">Entrar</button>
-          <button class="tab" data-tab="register" type="button" role="tab">Criar conta</button>
+          <button class="tab active" data-tab="login" type="button" role="tab">Sign in</button>
+          <button class="tab" data-tab="register" type="button" role="tab">Create account</button>
         </div>
 
         <form id="loginForm" class="form" novalidate>
-          <label>E-mail
+          <label>Email
             <input type="email" name="email" autocomplete="email" required>
           </label>
-          <label>Senha
+          <label>Password
             <input type="password" name="password" autocomplete="current-password" required>
           </label>
-          <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+          <button class="btn btn-primary btn-block" type="submit">Sign in</button>
         </form>
 
         <form id="registerForm" class="form hidden" novalidate>
-          <label>Nome
+          <label>Name
             <input type="text" name="name" autocomplete="name" required>
           </label>
-          <label>E-mail
+          <label>Email
             <input type="email" name="email" autocomplete="email" required>
           </label>
-          <label>Senha
+          <label>Password
             <input type="password" name="password" autocomplete="new-password" minlength="6" required>
-            <small class="hint">Mínimo de 6 caracteres</small>
+            <small class="hint">At least 6 characters</small>
           </label>
-          <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+          <button class="btn btn-primary btn-block" type="submit">Create account</button>
         </form>
 
         <div class="alert hidden" id="authAlert" role="alert"></div>
@@ -64,14 +64,14 @@
     <section class="app hidden" id="appView">
       <div class="card">
         <div class="card-head">
-          <h2>Enviar vídeos</h2>
-          <span class="muted">mp4, avi, mov, mkv ou webm — até 10 arquivos por envio</span>
+          <h2>Upload videos</h2>
+          <span class="muted">mp4, avi, mov, mkv or webm — up to 10 files per upload</span>
         </div>
         <label class="dropzone" id="dropzone" for="fileInput">
           <input type="file" id="fileInput" multiple accept=".mp4,.avi,.mov,.mkv,.webm,video/*">
           <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path fill="currentColor" d="M12 3l5 5h-3v6h-4V8H7l5-5zm-8 14h16v4H4v-4z"/></svg>
-          <strong>Arraste os vídeos aqui</strong>
-          <span>ou clique para selecionar</span>
+          <strong>Drop videos here</strong>
+          <span>or click to choose</span>
         </label>
         <ul class="file-list" id="fileList"></ul>
         <div class="upload-actions">
@@ -79,38 +79,38 @@
             <div class="progress-bar" id="progressBar"></div>
             <span class="progress-label" id="progressLabel">0%</span>
           </div>
-          <button class="btn btn-ghost" id="clearBtn" type="button" disabled>Limpar</button>
-          <button class="btn btn-primary" id="uploadBtn" type="button" disabled>Enviar</button>
+          <button class="btn btn-ghost" id="clearBtn" type="button" disabled>Clear</button>
+          <button class="btn btn-primary" id="uploadBtn" type="button" disabled>Upload</button>
         </div>
         <div class="alert hidden" id="uploadAlert" role="alert"></div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>Meus vídeos</h2>
-          <span class="muted" id="lastRefresh">Atualização automática a cada 3s</span>
+          <h2>My videos</h2>
+          <span class="muted" id="lastRefresh">Auto-refreshes every 3s</span>
         </div>
         <div class="table-wrap">
           <table class="videos">
             <thead>
               <tr>
-                <th>Arquivo</th>
+                <th>File</th>
                 <th>Status</th>
                 <th>Frames</th>
-                <th>Enviado em</th>
-                <th class="right">Ação</th>
+                <th>Uploaded at</th>
+                <th class="right">Action</th>
               </tr>
             </thead>
             <tbody id="videosBody"></tbody>
           </table>
-          <p class="empty hidden" id="emptyState">Nenhum vídeo enviado ainda.</p>
+          <p class="empty hidden" id="emptyState">No videos uploaded yet.</p>
         </div>
         <div class="alert hidden" id="listAlert" role="alert"></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">FIAP X — Hackathon FIAP Pós Tech · Arquitetura de Software</footer>
+  <footer class="footer">FIAP X · event-driven video processing demo</footer>
 
   <div class="toast hidden" id="toast"></div>
   <script src="app.js"></script>
